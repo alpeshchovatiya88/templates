@@ -1,9 +1,492 @@
-Since joining the team, I have made good progress in my role and gained valuable experience in model risk management and validation.
-
-During the SMI3 project, I took ownership of technical validation activities, independently completed more than 100 model experiments, performed detailed code reviews, and worked with my manager to prepare a technical validation report. These activities helped me identify potential model risks and improve my technical and analytical skills.
-
-I also worked closely with the business and modeling teams, shared technical findings, and presented my work at the MSC meeting. I have been open to feedback and continued learning from my colleagues.
-
-I am also working on improving my communication and presentation skills to become more confident and active in team discussions.
-
-Overall, I believe I have made strong contributions to the SMI3 project while continuing to learn, grow, and improve in my role.
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+Proactive Fraud Detection Model
+Tier-3 Technical Validation Report
+Independent model-development assessment | 18 November 2026
+Model Risk & Governance – Technical Validation
+Model classification Assessment basis
+Model tier 3
+Materiality Low
+Sophistication Medium
+Business criticality Low
+Review type High-level technical review under approved Tier-3
+scope
+Opinion boundary Model development, data, methodology and
+training pipeline only
+Document status: Technical validation draft for reviewer and governance confirmation. The favorable
+opinion below applies to the reviewed model-development design and reported evidence; it is not evidence
+of formal committee authorization, independent replication, or a deployment assessment.
+Figures and charts in this report: Figure 1 – Source data and data flow; Figure 2 – Model training workflow;
+Figure 3 – ROC AUC by split; Figure 4 – Classification outcomes; Figure 5 – Risk-group capture; Figure 6 – Top
+predictor importance. All numerical visualizations use developer-reported results from the supplied fraud
+model documentation.
+Executive Summary
+Technical Validation Opinion – At a Glance
+Technical validation opinion: Fit for intended purpose within the reviewed model-development scope. We
+assessed the Proactive Fraud Detection Model against its stated objective of prioritizing mortgage
+applications for investigation of potential misrepresentation. Based on the developer documentation,
+reported development results, and high-level examination of the data preparation, training, evaluation and
+orchestration components, we consider the selected modelling framework conceptually sound and
+technically appropriate for risk ranking and investigation prioritization.
+We reviewed the combination of supervised fraud suspicion scoring through AutoGluon/LightGBM,
+unsupervised anomaly indicators using INNE and ECOD, and business-defined risk flags. We consider this
+complementary design appropriate for identifying previously observed fraud patterns while providing
+additional signals about unusual application characteristics. The model is intended to inform Fraud
+Prevention review priorities; it does not independently establish that a particular applicant has committed
+fraud.
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+The developer-reported discrimination results support the usefulness of the ranking approach: cross-
+validation ROC AUC values range from 0.8686 to 0.8712, and the reported validation/test summary AUC is
+0.8712. At the documented operating cutoff of approximately 0.4411, sensitivity is 84.50% and specificity is
+74.77%. We recognize that precision is approximately 4.19% at this threshold, reflecting a low-prevalence
+outcome and a substantial false-positive workload; the results should therefore be interpreted in the context
+of risk-based prioritization rather than automated fraud determination.
+We assess the documented development methodology as fit for the approved investigative use, subject to
+continuing oversight of target quality, data completeness, cutoff effectiveness, monitoring of investigation
+yield, and adherence to existing data privacy and model governance controls. Formal model-use
+authorization remains a decision of the designated governance body.
+Technical area Validation assessment Opinion
+Model purpose and construct
+Fraud suspicion score, anomaly
+features and investigation red
+flags form a coherent
+prioritization framework.
+Appropriate
+Data workflow and selection
+Snowflake internal data and
+supplementary
+geographic/household
+information are prepared using
+time-based populations.
+Appropriate, with documentation
+clarifications
+Modelling methodology
+AutoGluon LightGBM,
+imbalanced-data weighting and
+five-fold bagging are reasonable
+for rare-event binary
+classification.
+Appropriate
+Reported predictive
+performance
+Reported AUC near 0.87 and
+strong separation of positive
+cases into higher risk tiers.
+Supportive
+Risk threshold and business
+utility
+Six score groups provide
+actionable ranking; investigation
+workload must inform use of
+thresholds.
+Appropriate for prioritization
+Training workflow / MLOps
+Orchestrated preparation, quality
+checks, training, evaluation and
+model registration with MLflow
+lineage.
+Reasonable high-level design
+Privacy, fairness and
+governance
+Relevant controls identified for
+discussion; no independent
+privacy or fairness testing
+performed.
+Ongoing control ownership
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+1. Validation Mandate and Scope
+1.1 Model classification and independent review approach
+The Proactive Fraud Detection Model has been classified as Tier 3, reflecting low materiality, medium
+sophistication and low business criticality. As independent second-line technical validators, we conducted a
+scope-proportionate assessment based on the approved 15-working-day validation plan. Our review focused
+on conceptual soundness, data lineage, model training methodology, documentation, developer-performed
+data quality controls, assumptions and limitations, privacy/PII considerations, fairness discussion and high-
+level CI/CD MLOps architecture.
+We reviewed available model documentation and source files including fraud.yaml, preprocess(1).py,
+util.py, profile.py, train(1).py, evaluate.py, pipeline.py and run_pipeline.py. This was a high-level code and
+methodology assessment; it should not be interpreted as an exhaustive audit of every code path or as
+independent reproduction of outcomes.
+1.2 Work excluded by the agreed scope
+Independent model-result replication, backtesting, challenger development, quantitative sensitivity/stability
+testing, convergence testing, model risk quantification and literature review were outside the agreed Tier-3
+mandate. Deployment, endpoint performance and inference implementation are expressly excluded from
+this version of the report and will be reviewed separately upon receipt of additional code.
+2. Model Overview and Conceptual Soundness
+2.1 Intended use and modelling approach
+The Proactive Fraud Detection Model is designed to increase the efficiency and effectiveness of mortgage
+fraud investigations by identifying potentially misrepresented application files for review by the Fraud
+Prevention team. We assessed the use of a relative suspicion score and risk categories as appropriate for
+directing finite investigative resources toward applications exhibiting known fraud characteristics or
+unusual feature patterns.
+Component Method Intended contribution
+Known fraud / suspicion score Supervised AutoGluon Tabular
+classifier using GBM / LightGBM
+Ranks applications by patterns
+learned from historical
+misrepresentation outcomes
+Unknown pattern / anomaly
+signals Unsupervised INNE and ECOD
+Business-defined red flags Rules based on mortgage
+application characteristics
+Creates features identifying
+applications that deviate from
+historical characteristics
+Adds transparent indicators to
+complement statistical scores
+The documented business red flags include days to closing below seven days, GDSR above 37, borrower-to-
+property distance greater than 1,000 km, more than three open mortgages, positive gift amount and other
+income exceeding base salary. We consider the use of domain-specific indicators appropriate as
+supplementary information, provided they are not interpreted in isolation as evidence of fraud.
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+2.2 Conceptual soundness conclusion
+We assessed the model construct and conclude that it is conceptually sound for its stated investigative
+prioritization purpose. LightGBM is well suited to non-linear tabular relationships and interactions among
+mortgage, borrower, credit and property factors. INNE and ECOD provide complementary unsupervised
+anomaly features, while business red flags preserve understandable signals for fraud analysts. We consider
+the overall design proportionate to the model classification and intended use.
+3. Data Quality and Suitability Assessment
+3.1 Data sources and lineage
+We reviewed the documented data workflow from source systems into Snowflake and through
+preprocessing to model-ready datasets. The core internal source includes policy, mortgage application,
+borrower, collateral/property, credit and risk attributes. Supplementary external data includes Manifold
+income and dwelling information and Canada Post postal-code/FSA geography. The model-development
+process joins and transforms these sources to support application-level feature construction.
+Data source Key contents Role in model
+Snowflake (internal)
+Policy, borrower, property,
+collateral, credit and risk
+information
+Primary historical application
+data
+Manifold Household income and dwelling-
+related statistics
+Geographic and neighbourhood
+enrichment
+Canada Post Postal code, FSA and
+latitude/longitude Location and distance features
+Figure 1. High-level application-data lineage and chronological model development datasets, reconstructed
+from the fraud model documentation and preprocessing code.
+We assessed the documented lineage as traceable at a high level and suitable for the intended model
+development process. The detailed correctness of upstream source systems and extraction controls remains
+with the responsible data owners and was not independently replicated as part of this review.
+3.2 Target definition and population selection
+The outcome is a binary misrepresentation indicator. The documentation states that, before July 2019, a
+valid SIU_CREATED_DATE is used to identify misrepresentation cases, whereas after July 2019 only fraud-
+status “M” is classified as a positive case. Statuses “N”, “O”, “R” and null are treated as non-
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+misrepresentation. We reviewed this definition and consider it a workable supervised-learning label for the
+stated business purpose, recognizing that status availability, investigation selection and changing
+procedures can introduce uncertainty in historical labels.
+We assess the developer’s reported training population as extensive and appropriate in scale for rare-event
+modelling. The supplied documentation states that 1,314,227 training observations include 12,086
+misrepresentation cases, equivalent to approximately 0.92% of the training population.
+Dataset Period Observations Misrepresentatio
+n cases Reported rate
+Training Jan 2013–Dec 2024 1,314,227 12,086 0.92%
+Validation Jan–Dec 2025 101,729 1,310 1.29%
+Testing Jan–Jun 2026 in
+code 52,707 557 1.06%
+Data counts and rates are developer-reported. One documentation screenshot describes a December 2026
+test end date, while the uploaded preprocessing code uses July 1, 2026 as an exclusive end date; the
+authoritative reporting cut should be reconciled in the controlled documentation.
+We reviewed the chronological split based on POD_RECEIVED_DATE. The design is appropriate for limiting
+obvious random-split leakage and for assessing performance on more recent applications. We recommend
+that the definitive production model record retain the exact dataset cut dates and final record counts.
+3.3 Data transformations, missingness and leakage controls
+We examined the high-level transformations in preprocess(1).py and util.py. The workflow performs feature
+cleaning, transformation of borrower and property attributes, categorical defaulting, selected zero
+imputation, construction of aggregated borrower features, geographic enrichment and filtering of
+observations for which required attributes are unavailable. Remaining missing-value rows may be removed
+after defined preprocessing treatments. We assessed these operations as conventional for tabular model
+development, while acknowledging the need to document exclusion rates and reasons to support data
+representativeness.
+We also reviewed the presence of a predefined list of potentially leaky identifiers, dates and target-related
+attributes that are excluded from the training feature set. We regard this as a reasonable control design for
+reducing target leakage. The assessment does not constitute an independent point-in-time reconstruction of
+historical data sources.
+3.4 Data profiling controls
+The SageMaker workflow includes a data profiling stage that measures missingness, duplicated records,
+zero-variance characteristics and related data-quality indicators. A configurable quality gate controls
+continuation to model training. We assessed the existence of automated profiling and conditional execution
+as a positive aspect of the development process. We recommend that acceptance of up to two failed checks
+be mapped to documented criticality and exception-handling rules so that any tolerated failure has an
+identified control rationale.
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+4. Model Development and Training Methodology
+4.1 Feature engineering and selection
+The model employs source and engineered features spanning borrower age, credit history, credit score,
+annual income, debt servicing, loan purpose, loan amount, property characteristics, geographic distance
+and neighbourhood income/dwelling comparisons. INNE and ECOD anomaly outputs are generated during
+preprocessing and incorporated as additional input features. We assessed the selected feature families as
+aligned with plausible patterns of mortgage misrepresentation and considered the inclusion of anomaly
+indicators a reasonable enhancement of the supervised scoring framework.
+The screenshots describe 68 original columns in one population table and 71 original columns in another.
+These values refer to documented input representations and do not necessarily equal the final engineered
+predictor count. We recommend that the final model feature manifest be retained as a controlled artifact.
+4.2 Algorithm selection and training configuration
+We reviewed the documented use of AutoGluon Tabular with LightGBM (GBM) for binary classification. The
+configuration emphasizes ROC AUC, applies class-balancing weights and specifies a medium-quality
+AutoGluon preset. The documented setup includes five bagging folds, one bagging set and a local random
+hyperparameter search with five trials. We assessed this approach as appropriate for a large, low-
+prevalence, structured dataset with non-linear feature interactions.
+Parameter Documented configuration
+Algorithm AutoGluon Tabular — LightGBM / GBM
+Target Binary misrepresentation classification
+Model selection metric ROC AUC
+Class imbalance handling Balance-weight sample weighting
+Bagging folds / sets 5 folds / 1 set
+Preset Medium quality
+HPO Random search, local scheduler, 5 trials
+Data split Chronological 2013–2024 / 2025 / H1 2026
+We reviewed the use of a separate validation and test period in the data preparation workflow. The
+available training code uses AutoGluon internal training mechanisms, and the explicit chronological
+validation dataset is not passed as the tuning_data argument in the observed fit call. We consider the
+documented time-based evaluation useful, and recommend recording the precise role of internal cross-
+validation and external validation data in model selection.
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+Figure 2. High-level model-development stages reviewed from the SageMaker workflow definition.
+Deployment and inference are excluded.
+4.3 Model training conclusion
+We assessed the model development methodology as technically reasonable and consistent with the stated
+use. The gradient-boosted classifier provides a suitable predictive foundation, while class weighting and the
+ROC AUC objective appropriately recognize the highly imbalanced outcome. The use of dated validation and
+testing populations provides relevant evidence of out-of-time generalization, subject to ongoing label and
+population consistency.
+5. Model Evaluation and Performance
+5.1 Discrimination performance
+We reviewed the developer-reported cross-validation, validation and testing ROC AUC values. The five cross-
+validation folds range from 0.8686 to 0.8712; the summary reports 0.8712 for validation and testing. These
+values demonstrate useful ranking discrimination relative to random classification and show limited
+variation across the reported folds. We assess the documented predictive performance as supportive of the
+model’s intended risk-ranking use, while noting that performance values are developer-reported and not
+independently replicated under the Tier-3 scope.
+Figure 3. Developer-reported ROC AUC across five cross-validation folds and validation/test summaries. A
+separate detailed validation table reports AUC = 0.878125; the difference should be reconciled by
+dataset/run definition.
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+5.2 Classification metrics at the selected cutoff
+The model generates a probability-like suspicion score and uses ROC-derived candidate thresholds to
+establish risk categories. The developer reports classification metrics for cutoff No. 3 (approximately 0.4411).
+At this operating point, recall is 84.50%, specificity is 74.77%, precision is 4.19% and F1 is 7.98%. We assessed
+this result as consistent with a rare-event prioritization use case, where high capture can generate
+significant false-positive investigative volume.
+Metric Reported result
+ROC AUC (detailed result) 0.878125
+Cutoff 0.441127
+Sensitivity / recall 84.50%
+Specificity 74.77%
+Precision 4.19%
+F1 7.98%
+True positives 1,107
+False positives 25,331
+False negatives 203
+True negatives 75,088
+Figure 4. Developer-reported outcome counts at cutoff No. 3. This supports review of investigation burden;
+counts should not be interpreted as operational production volumes.
+We conclude that ROC AUC alone should not determine operational value. The observed precision and false-
+positive count highlight the importance of review capacity, prioritization of the highest risk groups and
+business selection criteria. We consider the model fit for supporting investigation triage rather than fully
+automated adverse decisions.
+5.3 ROC cutoffs and risk categories
+We reviewed the use of five weighted sensitivity/specificity selection objectives, spanning sensitivity-focused
+to specificity-focused operation. The resulting thresholds partition scores into six ordinal risk bands. We
+assessed this structure as transparent and operationally useful for triage, as it allows the Fraud Prevention
+team to prioritize applications according to the investigation resources available and the organization’s
+tolerance for missed cases and false alarms.
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+Risk group Documented score range
+Very Low 0.0000–0.2489
+Low 0.2489–0.3054
+Medium Low 0.3054–0.4411
+Medium High 0.4411–0.6535
+High 0.6535–0.7870
+Very High 0.7870–1.0000
+5.4 Risk segregation and practical usefulness
+The developer-reported risk utility table indicates that the Very High segment contains 4,965 of 101,729
+validation applications (4.88%) and 598 of 1,310 positive cases (45.65%). We assess this concentration of
+positive outcomes in a small percentage of applications as meaningful evidence that the model can assist
+targeted investigation selection. This finding supports the intended use even though precision at a broader
+cutoff is low.
+Figure 5. Share of documented validation misrepresentation cases falling within each score group (1,310
+positives in total).
+Risk group Applications Positive cases Share of positives
+Very High 4,965 598 45.6%
+High 6,849 254 19.4%
+Medium High 14,624 255 19.5%
+Medium Low 12,836 95 7.3%
+Low 6,666 33 2.5%
+Very Low 55,789 75 5.7%
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+5.5 Feature importance
+We reviewed the developer-reported leading predictors, including RAS_RISK, average credit-history months,
+days to closing, open mortgage count, average open trades, loan amortization, loan amount, BLTV, average
+credit score and regional income differences. These predictors are broadly consistent with the model
+rationale. We consider the feature-importance evidence useful for interpretability, while emphasizing that
+model importance should not be interpreted as causal attribution.
+Rank Feature Reported importance
+1 RAS_RISK 0.058959
+2 CRD_MONTHS_Mean 0.037769
+3 DAYS_TO_CLOSING 0.020517
+4 OPEN_MORT_ALL_BOR 0.015167
+5 CRD_OPEN_TRADE_Mean 0.011156
+Figure 6. Leading predictor importance values, as reported in the developer documentation. These are
+relative importance scores, not causal effects.
+6. Training Pipeline and MLOps – High-Level Review
+We reviewed the model-development MLOps arrangement at a high level, consistent with the agreed Tier-3
+validation scope. The project uses configuration-driven SageMaker Pipelines to orchestrate data
+preprocessing, feature/data-quality profiling, model training, evaluation and model registration. Supporting
+services include S3 for input and model artifacts, ECR custom training containers and MLflow experiment
+tracking. We consider this modular architecture appropriate for repeatable development and traceability,
+subject to established source control and governance practices.
+Training component High-level function
+fraud.yaml / run_pipeline.py Read configuration, create/update and initiate the
+workflow
+pipeline.py Define job sequencing and conditions
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+preprocess.py / util.py Prepare features, labels and dated datasets
+profile.py Summarize quality metrics and supply quality gate
+evidence
+train.py Fit AutoGluon model and determine candidate risk
+cutoffs
+evaluate.py Summarize model validation/test results and
+artifacts
+MLflow / S3 Record model lineage, parameters, results and
+artifacts
+We assessed the workflow structure and its separation of preparation, training and evaluation
+responsibilities as sound for an auditable model-development process. As requested, the current validation
+report does not assess model deployment, API operation, live inference, endpoint security, endpoint
+performance or post-deployment monitoring implementation.
+7. Governance, Privacy, Bias and Fairness
+7.1 Data protection and privacy
+The model uses borrower, mortgage and credit-related data that may include personal information. We
+reviewed the nature of these data elements and the need for access controls, permitted-purpose use,
+retention policies, protection of source extracts and secure model-development environments. We consider
+the requirement for centralized data handling and controlled AWS/Snowflake access appropriate. Detailed
+privacy control testing was not performed under the present materials; existing privacy-owner and data-
+governance attestations should be retained with the final validation evidence.
+7.2 Bias and fairness
+We assessed the feature categories for potential fairness considerations. Variables relating to age, income,
+geography and credit characteristics can produce different score distributions across customer segments.
+The approved Tier-3 scope calls for discussion and review of the developer’s available bias/fairness evidence
+rather than a new independent study. We consider the need for documented feature-use rationale,
+investigation consistency and periodic group-level oversight appropriate safeguards for continued use.
+7.3 Assumptions and limitations
+We reviewed the documented modelling assumptions and limitations. The main assumptions are that
+historical misrepresentation outcomes are sufficiently representative, source fields are available when an
+application is scored, and relationships among application characteristics and known fraud patterns remain
+informative. Key limitations include outcome rarity, potential label incompleteness, a change in target
+construction in 2019, shifts in fraud tactics and underwriting populations, and a substantial false-positive
+workload at certain thresholds.
+We conclude that these limitations do not invalidate the model for its bounded purpose of prioritizing
+human investigations. They do, however, reinforce the importance of controlled risk-category use,
+investigation feedback, periodic review of model effectiveness and clearly assigned business ownership.
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+8. Validation Observations and Recommendations
+The following observations are proportionate documentation and control recommendations. They are not
+presented as evidence of a failed production system or as findings arising from independent result
+replication.
+ID Validation observation Recommendation
+O-01
+Historical fraud labels and
+pre/post-July 2019 definitions
+may differ in observability.
+Retain documented target-policy
+rationale and review counts of
+investigated/uninvestigated
+outcomes.
+O-02
+At the documented cutoff,
+precision is approximately 4.19%,
+creating high false-positive
+volume.
+Document investigation-capacity
+assumptions and operational
+prioritization criteria.
+O-03
+AUC and column counts, and test-
+window end dates, vary across
+supplied report excerpts.
+Reconcile to the approved dataset
+and model-run evidence.
+O-04
+The final post-engineering
+predictor count and selection
+manifest are not shown in
+screenshots.
+Attach controlled feature list and
+feature-treatment dictionary.
+O-05 Data-quality gating tolerates up
+to two failed checks.
+Document severity and exception
+approval rules.
+O-06
+Privacy/fairness and model-use
+controls require named owners
+and supporting governance
+records.
+Retain existing attestations and
+monitoring responsibilities.
+We regard these items as opportunities to strengthen traceability and operating discipline. They can be
+addressed within normal model governance without expanding the approved Tier-3 mandate to include
+independent challenger models or extensive quantitative retesting.
+9. Overall Validation Opinion and Conclusion
+9.1 Conceptual soundness and suitability
+Based on our review of the model’s intended use, source-data design, preprocessing logic, feature
+engineering, target construction, AutoGluon/LightGBM methodology, anomaly feature integration,
+developer-reported model performance and training MLOps architecture, we conclude that the Proactive
+Fraud Detection Model is conceptually sound and technically appropriate for identifying and ranking
+mortgage applications for further fraud investigation.
+9.2 Fit-for-intended-use opinion
+We assess the model as FIT FOR INTENDED USE within the reviewed Tier-3 model-development scope. The
+favorable opinion is limited to the use of suspicion scores and risk categories as advisory tools for FraudProactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
+MODEL RISK & GOVERNANCE | TIER-3 TECHNICAL VALIDATION
+Prevention triage and prioritization. It does not authorize a conclusion of fraud for an individual
+application, automated adverse action, or uses beyond those described in the model documentation.
+We support continued model use within its documented boundaries, accompanied by the recommended
+documentation clarifications, control ownership and periodic review of investigation outcomes. This
+constitutes a technical validation opinion and is not a representation that a formal model-risk committee
+has already issued its approval. Model deployment and production inference are not part of this report and
+will be addressed separately.
+Appendix A. Evidence and source register
+Source Material reviewed
+Scope Tier-3 Fraud Model Validation Scope (provided
+screenshot)
+Development documentation
+Model overview, sources, labelled populations,
+algorithm description, thresholds, performance
+and feature importance screenshots
+Code
+fraud.yaml, preprocess(1).py, util.py, profile.py,
+train(1).py, evaluate.py, pipeline.py,
+run_pipeline.py and supporting training files
+Reference style
+SMI3.0.UW technical validation screenshots – style
+and organization only, not evidence of fraud model
+validation
+Evidence convention: “We reviewed/assessed” refers to the documentation and code materials available for
+this scope-proportionate review. Numerical results are developer-reported; no independent replication or
+separate deployment assessment was performed.
+Proactive Fraud Detection Model | Technical validation opinion – model development scope | November
+2026
