@@ -1,15 +1,1 @@
-We reviewed the Proactive Fraud Detection Model training methodology and associated workflow, including model inputs, training configuration, evaluation procedures, and model artifacts. The model uses AutoGluon with LightGBM (GBM) for supervised fraud prediction. Additional anomaly-based features generated using INNE and ECOD are incorporated into the modelling dataset to capture unusual application characteristics.
-
-The training process uses historical mortgage application data and includes model fitting, five-fold bagging, class-imbalance treatment, and ROC-based cutoff selection. Model performance is evaluated using ROC AUC, precision, recall, and other classification metrics. The trained model, ROC1–ROC5 thresholds, and supporting artifacts are retained for subsequent use, with experiment information tracked through MLflow.
-
-Conclusion: Based on our review, we consider the model training methodology and evaluation framework appropriately structured and suitable for the intended purpose of identifying and prioritizing mortgage applications with potential misrepresentation.
-
-Model Deployment
-
-We reviewed the Proactive Fraud Detection Model deployment architecture and supporting MLOps workflow, including model artifact management, CI/CD configuration, SageMaker endpoint provisioning, inference processing, and monitoring capabilities.
-
-The deployment process uses GitLab CI/CD and supporting deployment scripts to manage model configuration and create or update AWS SageMaker endpoints. During inference, incoming mortgage application data undergoes preprocessing and feature transformation before the trained model generates a suspicion score. The predefined ROC-based thresholds are subsequently applied to assign applications to the corresponding risk categories.
-
-The deployment framework also incorporates SageMaker Model Monitor and Amazon CloudWatch to support data quality monitoring, endpoint performance tracking, and operational management. Auto-scaling capabilities are available to support endpoint capacity requirements.
-
-Conclusion: Based on our high-level review, we consider the deployment framework appropriately designed to support model artifact management, controlled endpoint deployment, consistent inference processing, and operational monitoring.
+if(%f==1,if(%f==1,4,if(%f==2,if(%f==1,%f,if(%f==2,%f,0)),0)),if(%f==2,%f,0))
