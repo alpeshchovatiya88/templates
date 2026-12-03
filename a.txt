@@ -1,11 +1,1 @@
-The AUC results of approximately 0.87–0.88 are encouraging and indicate strong model performance in distinguishing applications with identified misrepresentation from other applications.
-
-Based on discussions with the model developer, the previous XGBoost model achieved a consistent AUC of approximately 0.83. Following multiple development iterations and the transition to LightGBM, the model achieved improved performance of approximately 0.87–0.88.
-
-One possible reason for the consistent AUC results is that there is no significant time gap between the training (2013–2024), validation (2025), and testing (2026) periods. In our experience with another model, a longer gap between training and testing was associated with a decline in AUC, while an alternative 80/20 data split produced results closer to the training performance. This suggests that the time gap between datasets may influence model performance.
-
-Another observation is that the misrepresentation rates are relatively low across training, validation, and testing, at approximately 0.92%, 1.29%, and 1.06%, respectively. These periods are consecutive, which may also contribute to the consistency of the results, although the misrepresentation rates alone do not explain the AUC.
-
-From a business perspective, only applications classified as Very High risk are selected for fraud investigation. Based on the validation results, this group represents approximately 5.4% of applications but captures 48% of identified misrepresentation cases. The misrepresentation rate within this group is approximately 11.5%, compared with 1.29% overall. This demonstrates that the model is effective at concentrating higher-risk applications for investigation.
-
-Overall, the AUC results are encouraging from a technical validation perspective. However, AUC measures the model’s ability to rank applications by risk and does not mean that 87–88% of fraud is identified or prevented. Actual business effectiveness should be assessed through confirmed investigation outcomes and ongoing monitoring of model performance and business utility, which is included in our recommendations.
+if(%f==2,1,if(%f==3,1,if(%f==4,1,if(%f==5,1,if(%f==1,1,if(%f==0,0,if(%f==0,0,2)))))))
