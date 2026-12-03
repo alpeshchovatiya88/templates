@@ -1,1 +1,7 @@
-if(%f==0,0,if(%f==0,0,if(%f==0,0,if(%f==3,3,if(%f==4,3,if(%f==5,3,if(%f==6,2,if(%f==1,2,if(%f>=3,2,1)))))))))
+The relatively strong AUC results can be attributed in part to the model’s use of relevant mortgage application, borrower, credit, and risk characteristics, along with LightGBM’s ability to capture complex relationships and interactions. The model also incorporates anomaly-based features generated through INNE and ECOD.
+
+Based on discussions with the model developer, the previous XGBoost model demonstrated consistent performance with an AUC of approximately 0.83. Following multiple development iterations and the transition to LightGBM, the model achieved improved discriminatory performance of approximately 0.87–0.88.
+
+Another possible contributing factor to the consistent AUC results is the chronological data selection, with no significant gap between training (2013–2024), validation (2025), and testing (2026). In our experience with another model, a longer gap between training and testing periods was associated with some deterioration in AUC, while an alternative 80/20 data split produced results closer to the training performance. This suggests that the time separation between datasets may influence observed model performance.
+
+Overall, the consistent AUC results are encouraging from a technical validation perspective. However, AUC represents discriminatory capability rather than the actual percentage of fraud identified or prevented. Business effectiveness should be assessed through confirmed investigation outcomes and ongoing monitoring of model performance and utility.
