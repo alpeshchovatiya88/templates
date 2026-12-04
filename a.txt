@@ -1,1 +1,17 @@
-if(%f==2,1,if(%f==3,1,if(%f==4,1,if(%f==5,1,if(%f==1,1,if(%f==0,0,if(%f==0,0,2)))))))
+Dear Sub-Committee Members,
+
+Thank you for attending the meeting and for your valuable feedback and suggestions.
+
+Following the meeting, we had a further discussion with Eugene regarding the model’s intended use and potential future enhancements.
+
+We recommend renaming the Proactive Fraud Detection Model to Fraud Investigation Prioritization Model to better reflect its current purpose. The existing model (Phase 1) focuses on improving operational efficiency by ranking mortgage applications based on suspicion scores to support fraud investigation prioritization, rather than making fraud determinations.
+
+As a future enhancement (Phase 2), we recommend exploring advanced data analytics and machine learning techniques to identify emerging fraud trends, patterns, and risk indicators across different mortgage application cohorts, further strengthening Sagen’s fraud detection capabilities.
+
+Given the scope of our technical validation, we consider the current model appropriate and fit for its intended use of prioritizing mortgage applications for fraud investigation.
+
+Please find attached the updated Technical Validation Report and presentation in PDF format for your reference.
+
+Thank you again for your feedback and support.
+
+Best regards,
